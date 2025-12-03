@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pause Purchase – 24h Cooling Off</title>
+  <link rel="stylesheet" href="interstitial.css" />
+</head>
+<body>
+  <div class="overlay" role="dialog" aria-labelledby="title" aria-describedby="desc">
+    <div class="panel">
+      <h1 id="title">Pause Purchase – 24h Cooling Off</h1>
+      <p id="desc">To help avoid impulse buys, ImpulseBlocker blocks checkout pages for 24 hours from your first attempt on this site.</p>
+
+      <div class="countdown" aria-live="polite">
+        <div><strong>Time remaining:</strong> <span id="timeRemaining">—</span></div>
+        <div><strong>You can proceed after:</strong> <span id="unlockAt">—</span></div>
+      </div>
+
+      <ul class="tips">
+        <li>Add to wishlist or save for later.</li>
+        <li>Compare prices and alternatives.</li>
+        <li>Read more reviews.</li>
+        <li>Set a reminder to revisit tomorrow.</li>
+      </ul>
+
+      <div class="actions">
+        <button id="goBack">Go Back</button>
+        <button id="openProduct">Open Product Page</button>
+        <button id="snooze">Snooze non-checkout warnings (1 day)</button>
+        <button id="settings">Settings</button>
+      </div>
+
+      <hr />
+      <div class="override">
+        <details>
+          <summary>Emergency override (not recommended)</summary>
+          <p>Type the passphrase to confirm and wait before proceeding.</p>
+          <label>
+            Passphrase
+            <input id="passphrase" placeholder="I will reconsider this purchase" />
+          </label>
+          <label>
+            Justification (optional)
+            <input id="justification" />
+          </label>
+          <div><button id="startOverride">Confirm & Start Wait</button></div>
+          <div id="overrideTimerArea" hidden>
+            <div>Waiting: <span id="overrideTimer">02:00</span></div>
+            <button id="proceedOnce" disabled>Proceed once</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+  <script src="interstitial.js"></script>
+</body>
+</html>

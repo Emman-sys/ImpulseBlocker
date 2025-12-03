@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ImpulseBlocker</title>
+  <style>
+    body{min-width:240px;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;padding:12px}
+    button{padding:8px 10px;border-radius:6px;background:#1f6feb;color:#fff;border:0}
+  </style>
+  </head>
+<body>
+  <div>
+    <h3 id="status">ImpulseBlocker is ...</h3>
+    <div id="domainInfo">Loading...</div>
+    <div style="margin-top:12px">
+      <button id="togglePause">Pause site for 1 hour</button>
+      <button id="openSettings">Settings</button>
+    </div>
+    <div style="margin-top:12px">
+      <h4>Last blocked attempts</h4>
+      <ol id="lastBlocked">Loading...</ol>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "extensionName": {"message": "ImpulseBlocker – 24h Checkout Blocker"},
+  "extensionDescription": {"message": "Blocks checkout pages for 24 hours to reduce impulse purchases."},
+  "pauseTitle": {"message": "Pause Purchase – 24h Cooling Off"}
+}
