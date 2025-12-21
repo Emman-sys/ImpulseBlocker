@@ -15,7 +15,6 @@ const DEFAULT_SETTINGS = {
   blocklist: [],
   patterns: [
     "/checkout",
-    "/cart",
     "/payment",
     "/pay",
     "/billing",
@@ -24,7 +23,6 @@ const DEFAULT_SETTINGS = {
     "/order/confirm",
     "?checkout=",
     "?step=payment",
-    "?cart=1",
     "?pay=1",
     "checkout.",
     "payments."
@@ -36,14 +34,15 @@ const DEFAULT_SETTINGS = {
 
 const DEFAULT_REGEX = [
   /\/checkout(\/|$)/i,
-  /\/cart(\/|$)/i,
   /\/payment(\/|$)/i,
   /\/billing(\/|$)/i,
   /\/place-?order(\/|$)/i,
   /\/order\/(confirm|summary|review)/i,
-  /[?&](checkout|step=payment|cart=1|pay=1)/i,
+  /[?&](checkout|step=payment|pay=1)/i,
   /^(checkout|payments)\./i
 ];
+
+const TARGET_HOST_PATTERNS = [/\.lazada\./i, /\.shopee\./i, /\.shoppee\./i];
 
 // Helper: promisified storage get
 function storageGet(keys) {
@@ -69,6 +68,11 @@ function getSettingsFromStorage() {
 function isHostnameHinted(hostname) {
   if (!hostname) return false;
   return /(^|\.)?(checkout|payments)\./i.test(hostname);
+}
+
+function isTargetHost(hostname) {
+  if (!hostname) return false;
+  return TARGET_HOST_PATTERNS.some((rx) => rx.test(hostname));
 }
 
 function isUrlMatching(url, settings) {
@@ -119,6 +123,7 @@ async function handleNavigation(details) {
 
   let hostname;
   try { hostname = new URL(url).hostname; } catch (e) { return; }
+  if (!isTargetHost(hostname)) return;
   const domain = extractETLDPlusOne(hostname);
 
   // allowlist precedence
@@ -135,6 +140,11 @@ async function handleNavigation(details) {
   const domains = store.domains || {};
   const now = Date.now();
   const domainEntry = domains[domain] || {};
+
+  // Respect snooze window if set
+  if (domainEntry.snoozeUntilTs && domainEntry.snoozeUntilTs > now) {
+    return;
+  }
 
   const delayMs = (settings.delayHours || 24) * 3600 * 1000;
 

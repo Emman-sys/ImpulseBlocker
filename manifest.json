@@ -3,6 +3,7 @@
   "name": "ImpulseBlocker – 24h Checkout Blocker",
   "version": "1.0.0",
   "description": "Blocks checkout pages for 24 hours to reduce impulse purchases.",
+  "default_locale": "en",
   "permissions": ["storage", "tabs", "scripting", "webNavigation"],
   "host_permissions": ["*://*/*"],
   "background": { "service_worker": "background.js" },

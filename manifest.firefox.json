@@ -3,7 +3,14 @@
   "name": "ImpulseBlocker – 24h Checkout Blocker (Firefox)",
   "version": "1.0.0",
   "description": "Blocks checkout pages for 24 hours to reduce impulse purchases.",
-  "permissions": ["storage", "tabs", "webRequest", "webRequestBlocking", "<all_urls>"],
+  "default_locale": "en",
+  "permissions": [
+    "storage",
+    "tabs",
+    "webRequest",
+    "webRequestBlocking",
+    "*://*/*"
+  ],
   "background": { "scripts": ["background.js"], "persistent": true },
   "browser_action": { "default_popup": "popup.html", "default_icon": "icons/icon-128.svg" },
   "options_ui": { "page": "options.html" },

@@ -1,7 +1,12 @@
 # ImpulseBlocker
 
 This repository contains a cross-browser web extension prototype called **ImpulseBlocker**.
-Its goal is to detect checkout/payment/cart pages and introduce a configurable cooling-off interstitial (default 24 hours) to reduce impulse purchases.
+Its goal is to detect checkout/payment pages and introduce a configurable cooling-off interstitial (default 24 hours) to reduce impulse purchases.
+
+Current scope
+- Targeted for Lazada and Shopee domains (including shoppee typo variant) via runtime hostname filtering.
+- Blocks checkout/payment/confirm pages; cart-only URLs are intentionally ignored to avoid premature blocking.
+- Honors custom URL/regex patterns you add in Options.
 
 Contents
 - `manifest.json` — Chrome / Edge (Manifest V3)
@@ -29,11 +34,13 @@ Getting started (development)
 
 Notes on implementation
 
-- Detection: background script uses `webNavigation.onCommitted` and heuristic regex + keyword patterns. Patterns are configurable in `options.html`.
+- Detection: background script uses `webNavigation.onCommitted` and heuristic regex + keyword patterns (cart patterns removed). Patterns are configurable in `options.html`.
 - Blocking: when a checkout-like URL is detected, the extension sets a per-domain `firstAttemptTs` and redirects the tab to `interstitial.html`. The interstitial displays a countdown and unlock time.
+- Snooze windows: hitting Snooze pauses warnings for 24h on that shop; Go Back / Open Product apply a brief 3s grace to prevent immediate re-blocking while navigating back to the product page.
 - Storage: uses `chrome.storage.local` to store `settings`, `domains`, and `pendingInterstitial` (used to pass interstitial payload to the UI). No external network calls are made.
 - Accessibility: interstitial is keyboard-accessible, respects `prefers-reduced-motion`, and uses ARIA dialog role.
 - Privacy: no PII or external telemetry by default. The code keeps only domain-level timestamps and counters.
+- UI: both the interstitial and Options page share the same dark, high-contrast theme for consistency.
 
 Limitations and future improvements
 

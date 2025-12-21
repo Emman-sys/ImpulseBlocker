@@ -1,4 +1,4 @@
-async function $(sel) { return document.querySelector(sel); }
+function $(sel) { return document.querySelector(sel); }
 
 function formatDuration(ms) {
   if (ms <= 0) return '00:00:00';
@@ -16,6 +16,16 @@ async function loadPending() {
   return new Promise((resolve) => {
     chrome.storage.local.get(['pendingInterstitial','settings','domains'], (res) => resolve(res));
   });
+}
+
+async function snoozeDomain(domain, ms) {
+  if (!domain || !ms) return;
+  const store = await new Promise(r => chrome.storage.local.get(['domains'], r));
+  const domains = store.domains || {};
+  const d = domains[domain] || {};
+  d.snoozeUntilTs = Date.now() + ms;
+  domains[domain] = d;
+  await new Promise(r => chrome.storage.local.set({ domains }, r));
 }
 
 function closeWindowOrGoBack(originalUrl) {
@@ -52,19 +62,28 @@ async function init() {
 
   tick();
   const interval = setInterval(tick, 1000);
+  const goBackBtn = $('#goBack');
+  const openBtn = $('#openProduct');
+  const snoozeBtn = $('#snooze');
+  const settingsBtn = $('#settings');
 
-  $('#goBack').addEventListener('click', () => closeWindowOrGoBack(orig));
-  $('#openProduct').addEventListener('click', () => { if (orig) window.location.href = orig; });
-  $('#settings').addEventListener('click', () => { window.location.href = chrome.runtime.getURL('options.html'); });
+  if (goBackBtn) goBackBtn.addEventListener('click', async () => {
+    // tiny grace to avoid immediate re-block loop while navigating back
+    await snoozeDomain(pending.domain, 3 * 1000);
+    closeWindowOrGoBack(orig);
+  });
 
-  $('#snooze').addEventListener('click', async () => {
+  if (openBtn) openBtn.addEventListener('click', async () => {
+    if (!orig) return;
+    // tiny grace to avoid immediate re-block loop while opening
+    await snoozeDomain(pending.domain, 3 * 1000);
+    window.location.href = orig;
+  });
+  if (settingsBtn) settingsBtn.addEventListener('click', () => { window.location.href = chrome.runtime.getURL('options.html'); });
+
+  if (snoozeBtn) snoozeBtn.addEventListener('click', async () => {
     // Snooze non-checkout warnings for 1 day
-    const store = await new Promise(r => chrome.storage.local.get(['domains'], r));
-    const domains = store.domains || {};
-    const d = domains[pending.domain] || {};
-    d.snoozeUntilTs = Date.now() + (24*3600*1000);
-    domains[pending.domain] = d;
-    await new Promise(r => chrome.storage.local.set({ domains }, r));
+    await snoozeDomain(pending.domain, 24 * 3600 * 1000);
     alert('Snoozed non-checkout warnings for 1 day on ' + pending.domain);
   });
 
@@ -74,6 +93,8 @@ async function init() {
   const proceedBtn = $('#proceedOnce');
   const overrideTimerArea = $('#overrideTimerArea');
   let waitTimer = null;
+
+  if (!startBtn || !passEl || !proceedBtn || !overrideTimerArea) return;
 
   startBtn.addEventListener('click', async () => {
     const pass = passEl.value?.trim();
