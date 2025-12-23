@@ -42,8 +42,4 @@ Notes on implementation
 - Privacy: no PII or external telemetry by default. The code keeps only domain-level timestamps and counters.
 - UI: both the interstitial and Options page share the same dark, high-contrast theme for consistency.
 
-Limitations and future improvements
 
-- eTLD+1 extraction uses a naive heuristic (last two labels). Use an official public suffix list for production.
-- Icons are placeholder SVGs. Replace with proper artwork before publishing.
-- The override flow is implemented client-side and logs override counts locally. In production, consider secure storage and further auditability.
